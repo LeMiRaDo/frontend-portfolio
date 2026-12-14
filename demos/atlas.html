@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Atlas / рабочее пространство</title><style>
+:root{font:15px/1.5 'Segoe UI',system-ui,sans-serif;--paper:#f8f7f4;--canvas:#edece7;--ink:#292c28;--muted:#676c65;--line:#d8d8cf;--accent:#285b50;--panel:#fff;--selected:#dce8df}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 13px}button:hover{border-color:var(--accent)}:focus-visible{outline:3px solid #448b78;outline-offset:3px}a{color:var(--accent)}header{display:flex;justify-content:space-between;align-items:center;padding:17px 4vw;border-bottom:1px solid var(--line);gap:14px;flex-wrap:wrap}header b{font:600 23px/1 Georgia,serif;letter-spacing:-1px}header small{color:var(--muted)}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.primary{background:var(--accent);color:#fff;border-color:var(--accent)}main{max-width:1550px;margin:auto;padding:34px 4vw}h1,h2,h3,p{margin:0}h1{font:400 clamp(36px,5vw,65px)/1 Georgia,serif;letter-spacing:-.04em}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}.intro p{color:var(--muted);max-width:49ch;margin-top:12px}.search{border:1px solid var(--line);border-radius:8px;background:white;padding:10px;width:min(100%,300px)}.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(275px,1fr);border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel);min-height:560px}.workspace.single{grid-template-columns:1fr}.graphpane{min-width:0;background:var(--canvas);display:flex;flex-direction:column}.pane-head{padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px}.pane-head span{color:var(--muted)}#graph{width:100%;height:auto;min-height:280px;flex:1;background-image:radial-gradient(#b6b8ad 0.8px,transparent .8px);background-size:18px 18px}.graph-node{cursor:pointer}.graph-node rect{fill:white;stroke:#c8cbc1;stroke-width:1.5;rx:9}.graph-node.selected rect{fill:var(--selected);stroke:var(--accent);stroke-width:2.5}.graph-node text{fill:#2a3631;font-size:14px;pointer-events:none}.graph-node .sub{fill:#657267;font-size:10px}.graph-node:focus rect{stroke:#448b78;stroke-width:3}.graph-node.dim{opacity:.28}.edge{stroke:#a1aaa0;stroke-width:1.5;fill:none}.edge.active{stroke:#2f7c68;stroke-width:3}.graphfooter{padding:13px 17px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.inspector{min-width:0;border-left:1px solid var(--line);padding:24px;display:grid;align-content:start;gap:14px}.inspector h2{font:400 32px Georgia,serif;letter-spacing:-.04em}.inspector label{display:grid;gap:5px;color:var(--muted);font-size:12px}.inspector input,.inspector select,.inspector textarea{background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:7px;min-width:0;width:100%;color:var(--ink)}textarea{resize:vertical;min-height:98px}.links{display:grid;gap:6px}.linkrow{display:flex;gap:7px;align-items:center;justify-content:space-between}.linkrow button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}.linkrow button:last-child{padding:5px 9px}.linkadd{display:flex;gap:7px}.linkadd select{flex:1}.status{color:var(--muted);font-size:12px;min-height:18px}.subtle{color:var(--muted);font-size:12px}.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.list button{text-align:left;min-width:0;overflow-wrap:anywhere}.list button[aria-pressed=true]{background:var(--selected);border-color:var(--accent)}.list small{display:block;color:var(--muted)}[hidden]{display:none!important}dialog{border:1px solid var(--line);border-radius:14px;padding:22px;max-width:90vw;color:var(--ink);width:420px}dialog::backdrop{background:#202b2866}dialog form{display:grid;gap:12px}dialog input,dialog select{padding:10px;border:1px solid var(--line);border-radius:7px;width:100%}footer{padding:18px 4vw;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}@media(max-width:800px){.workspace{grid-template-columns:1fr}.inspector{border-left:0;border-top:1px solid var(--line);padding:18px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:22px 4vw}}@media(max-width:420px){.list{grid-template-columns:1fr}.toolbar button{font-size:12px;padding:8px}header{padding:12px 4vw}}
+.findtools{display:flex;flex-wrap:wrap;gap:7px;max-width:100%}.findtools select{border:1px solid var(--line);padding:10px;border-radius:8px;background:white;min-width:0}.findtools .search{min-width:0;flex:1}.importfield{display:grid;gap:7px;margin:20px 0}.importstatus{font-size:13px;margin:12px 0;color:var(--muted)}button:disabled{cursor:not-allowed;opacity:.5}.graph-node.dim{opacity:.55}.graph-node.dim:focus{opacity:1}#selected-name{overflow-wrap:anywhere}#toggle{min-height:44px}@media(max-width:420px){.findtools{width:100%}.findtools .search{flex-basis:100%;width:100%}}</style><style>.skip-link{position:fixed;z-index:9999;top:8px;left:8px;padding:12px 16px;background:#fff;color:#172535;border:2px solid #305c87;border-radius:6px;transform:translateY(-200%)}.skip-link:focus{transform:translateY(0)}</style><style>.list button[aria-pressed=true] small,.graph-node .sub{color:#46544c;fill:#46544c}</style><style>.graph-node.dim{opacity:1}.graph-node.dim rect{fill:#eaece6;stroke:#b3b9b0}.graph-node.dim text{fill:#3b4941}.graph-node.dim .sub{fill:#46544c}.graph-node.dim.selected rect{stroke:var(--accent);stroke-width:2.5}</style></head><body><a class="skip-link" href="#main-content">К основному содержанию</a><header><div><a href="../index.html">Портфолио</a>　<b>Atlas.</b></div><small>Локальное демо / база знаний</small><div class="toolbar"><button disabled="" id="undo">Отменить</button><button id="reset">Сброс</button><button id="import-open">Импорт JSON</button><button id="export">Экспорт JSON</button><button class="primary" id="new">＋ Объект</button></div></header><main id="main-content" tabindex="-1"><div class="intro"><div><h1>Связанные идеи.</h1><p>Исследуйте карту проекта, редактируйте свойства и связывайте знания. При доступном хранилище изменения сохраняются в браузере. Экспортируйте JSON для резервной копии.</p></div><div class="findtools"><input aria-label="Поиск объектов" class="search" id="search" placeholder="Поиск объектов…"/><select aria-label="Фильтр по типу объекта" id="kind-filter"><option value="">Все типы</option><option>Проект</option><option>Задача</option><option>Источник</option><option>Идея</option></select></div></div><div class="workspace" id="workspace"><section class="graphpane"><div class="pane-head"><b>Карта связей</b><span id="stats"></span><button aria-expanded="true" id="toggle">Скрыть свойства</button></div><svg aria-label="Интерактивная карта объектов" id="graph" role="group" viewbox="0 0 680 480"></svg><div class="graphfooter">Выберите узел мышью или клавиатурой. Карта перестраивается при добавлении объекта.</div></section><section class="inspector" id="inspector"><small class="subtle">Свойства объекта</small><h2 id="selected-name"></h2><form id="edit" style="display:grid;gap:12px"><label>Название<input id="title" maxlength="60" required=""/></label><label>Тип<select id="type"><option>Проект</option><option>Задача</option><option>Источник</option><option>Идея</option></select></label><label>Заметка<textarea id="note" maxlength="1000"></textarea></label><div class="toolbar"><button class="primary" type="submit">Сохранить</button><button id="delete" type="button">Удалить</button></div></form><h3>Связи</h3><div class="links" id="links"></div><div class="linkadd"><select aria-label="Объект для связи" id="target"></select><button id="connect">Связать</button></div><p class="status" id="status" role="status"></p></section></div><div aria-label="Список объектов" class="list" id="list" role="group"></div></main><footer>Самостоятельный демонстрационный проект. Объекты и заметки вымышлены. Серверная синхронизация не используется.</footer><dialog aria-labelledby="create-title" id="create"><form id="create-form"><h2 id="create-title">Новый объект</h2><label>Название<input id="new-title" maxlength="60" required=""/></label><label>Тип<select id="new-type"><option>Идея</option><option>Проект</option><option>Задача</option><option>Источник</option></select></label><div class="toolbar"><button class="primary" type="submit">Создать</button><button id="cancel" type="button">Отмена</button></div></form></dialog><dialog aria-labelledby="import-heading" id="import-dialog"><h2 id="import-heading">Импорт графа</h2><p class="subtle">Проверьте состав перед заменой текущих объектов.</p><label class="importfield">Файл JSON<input accept=".json,application/json" id="import-file" type="file"/></label><p class="importstatus" id="import-status" role="status"></p><div class="toolbar"><button class="primary" disabled="" id="import-apply">Заменить граф</button><button id="import-cancel">Отмена</button></div></dialog><script>"use strict";
+const initial = () => ({ nodes: [{ id: 'a', title: 'Редизайн сервиса', kind: 'Проект', note: 'Собрать понятное рабочее пространство для команды.' }, { id: 'b', title: 'Исследование', kind: 'Задача', note: 'Проверить сценарии и собрать обратную связь.' }, { id: 'c', title: 'Дизайн-система', kind: 'Источник', note: 'Токены, типографика и компоненты.' }, { id: 'd', title: 'Контекстные панели', kind: 'Идея', note: 'Показывать свойства выбранного объекта.' }, { id: 'e', title: 'Проверка UX', kind: 'Задача', note: 'Клавиатура, мобильный экран, пустые состояния.' }, { id: 'f', title: 'Референсы', kind: 'Источник', note: 'Примеры организации рабочих пространств.' }], edges: [['a', 'b'], ['a', 'c'], ['a', 'd'], ['b', 'e'], ['c', 'f'], ['d', 'e']] });
+const key = 'portfolio-atlas-v1';
+const kinds = ['Проект', 'Задача', 'Источник', 'Идея'];
+const $ = (id) => document.getElementById(id);
+const make = (tag, value) => { const n = document.createElement(tag); if (value !== undefined)
+    n.textContent = value; return n; };
+function valid(x) { if (!x || typeof x !== 'object')
+    return false; const s = x; if (!Array.isArray(s.nodes) || !Array.isArray(s.edges) || s.nodes.length < 1 || s.nodes.length > 12)
+    return false; const ids = new Set(s.nodes.map(n => n?.id)); return ids.size === s.nodes.length && s.nodes.every(n => n && typeof n.id === 'string' && typeof n.title === 'string' && n.title.length > 0 && n.title.length <= 60 && kinds.includes(n.kind) && typeof n.note === 'string' && n.note.length <= 1000) && s.edges.length <= 66 && s.edges.every(e => Array.isArray(e) && e.length === 2 && e[0] !== e[1] && ids.has(e[0]) && ids.has(e[1])) && new Set(s.edges.map(e => JSON.stringify([...e].sort()))).size === s.edges.length; }
+let state = initial();
+try {
+    const stored = JSON.parse(localStorage.getItem(key) || 'null');
+    if (valid(stored))
+        state = stored;
+}
+catch { }
+let selected = state.nodes[0].id;
+let previous = null;
+const current = () => state.nodes.find(n => n.id === selected);
+function save(message) { try {
+    localStorage.setItem(key, JSON.stringify(state));
+    $('status').textContent = message + ' · сохранено локально';
+}
+catch {
+    $('status').textContent = message + ' · хранилище недоступно';
+} }
+function select(id) { selected = id; render(); if ($('inspector').hidden)
+    toggle(true); }
+function remember() { previous = { state: JSON.parse(JSON.stringify(state)), selected }; $('undo').disabled = false; }
+function matches(x) { const q = $('search').value.toLowerCase().trim(), kind = $('kind-filter').value; return (!kind || x.kind === kind) && (!q || `${x.title} ${x.kind} ${x.note}`.toLowerCase().includes(q)); }
+const ns = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs) { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs))
+    e.setAttribute(k, String(v)); return e; }
+function renderGraph() { const graph = document.getElementById('graph'); graph.replaceChildren(); const n = state.nodes.length, positions = new Map(); state.nodes.forEach((x, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; positions.set(x.id, n === 1 ? [340, 240] : n > 8 ? [115 + (i % 4) * 150, 100 + Math.floor(i / 4) * 140] : [340 + 222 * Math.cos(a), 240 + 165 * Math.sin(a)]); }); for (const [a, b] of state.edges) {
+    const p = positions.get(a), q = positions.get(b);
+    graph.append(svg('path', { d: `M${p[0]},${p[1]} L${q[0]},${q[1]}`, class: 'edge' + (a === selected || b === selected ? ' active' : '') }));
+} const query = $('search').value.toLowerCase().trim(); for (const x of state.nodes) {
+    const [px, py] = positions.get(x.id);
+    const g = svg('g', { transform: `translate(${px - 65},${py - 27})`, class: 'graph-node' + (x.id === selected ? ' selected' : '') + (!matches(x) ? ' dim' : ''), tabindex: 0, role: 'button', 'aria-label': x.title, 'aria-pressed': String(x.id === selected) });
+    g.append(svg('rect', { width: 130, height: 54 }));
+    const label = svg('text', { x: 10, y: 23 });
+    label.textContent = x.title.length > 14 ? x.title.slice(0, 13) + '…' : x.title;
+    if (label.textContent !== x.title) {
+        const tooltip = svg('title', {});
+        tooltip.textContent = x.title;
+        g.append(tooltip);
+    }
+    const sub = svg('text', { x: 10, y: 40, class: 'sub' });
+    sub.textContent = ' ' + x.kind;
+    g.setAttribute('aria-label', label.textContent + ' ' + x.kind + (label.textContent !== x.title ? ' — ' + x.title : ''));
+    g.append(label, sub);
+    g.addEventListener('click', () => select(x.id));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select(x.id);
+        graph.querySelector(`[aria-pressed="true"]`)?.focus();
+    } });
+    graph.append(g);
+} $('stats').textContent = `${n} объектов / ${state.edges.length} связей`; }
+function renderList() { const list = $('list'), q = $('search').value.toLowerCase().trim(); list.replaceChildren(); for (const x of state.nodes.filter(matches)) {
+    const b = make('button');
+    b.append(make('b', x.title), make('small', x.kind));
+    b.setAttribute('aria-pressed', String(x.id === selected));
+    b.onclick = () => { select(x.id); list.querySelector('[aria-pressed="true"]')?.focus(); };
+    list.append(b);
+} if (!list.children.length)
+    list.append(make('p', 'Нет совпадений')); }
+function render() { const x = current(); $('selected-name').textContent = x.title; $('title').value = x.title; $('type').value = x.kind; $('note').value = x.note; $('delete').disabled = state.nodes.length === 1; const related = state.edges.filter(e => e.includes(x.id)).map(e => e[0] === x.id ? e[1] : e[0]); const links = $('links'); links.replaceChildren(); for (const id of related) {
+    const row = make('div');
+    row.className = 'linkrow';
+    const open = make('button', state.nodes.find(n => n.id === id).title);
+    open.onclick = () => select(id);
+    const remove = make('button', '×');
+    remove.setAttribute('aria-label', 'Удалить связь с ' + state.nodes.find(n => n.id === id).title);
+    remove.onclick = () => { remember(); state.edges = state.edges.filter(e => !(e.includes(x.id) && e.includes(id))); render(); save('Связь удалена'); };
+    row.append(open, remove);
+    links.append(row);
+} if (!related.length)
+    links.append(make('small', 'Связей пока нет')); const target = $('target'); target.replaceChildren(); for (const node of state.nodes.filter(n => n.id !== x.id && !related.includes(n.id))) {
+    const opt = make('option', node.title);
+    opt.value = node.id;
+    target.append(opt);
+} $('connect').disabled = !target.options.length; $('new').disabled = state.nodes.length >= 12; renderGraph(); renderList(); }
+function toggle(on) { $('inspector').hidden = !on; $('workspace').classList.toggle('single', !on); $('toggle').setAttribute('aria-expanded', String(on)); $('toggle').textContent = on ? 'Скрыть свойства' : 'Показать свойства'; }
+$('toggle').onclick = () => toggle($('inspector').hidden);
+$('search').oninput = () => { renderGraph(); renderList(); };
+$('kind-filter').onchange = () => { renderGraph(); renderList(); };
+$('edit').onsubmit = e => { e.preventDefault(); const name = $('title').value.trim(); if (!name) {
+    $('status').textContent = 'Введите название';
+    return;
+} remember(); Object.assign(current(), { title: name, kind: $('type').value, note: $('note').value }); render(); save('Объект обновлён'); };
+$('connect').onclick = () => { const target = $('target').value; if (target && target !== selected && !state.edges.some(e => e.includes(target) && e.includes(selected))) {
+    remember();
+    state.edges.push([selected, target]);
+    render();
+    save('Связь добавлена');
+} };
+$('delete').onclick = () => { if (state.nodes.length <= 1)
+    return; remember(); state.nodes = state.nodes.filter(n => n.id !== selected); state.edges = state.edges.filter(e => !e.includes(selected)); selected = state.nodes[0].id; render(); save('Объект удалён'); };
+const dialog = $('create');
+$('new').onclick = () => { $('new-title').value = ''; dialog.showModal(); $('new-title').focus(); };
+$('cancel').onclick = () => dialog.close();
+$('create-form').onsubmit = e => { e.preventDefault(); const title = $('new-title').value.trim(); if (!title || state.nodes.length >= 12)
+    return; const id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); remember(); state.nodes.push({ id, title, kind: $('new-type').value, note: '' }); selected = id; dialog.close(); toggle(true); render(); save('Объект создан'); };
+$('reset').onclick = () => { remember(); state = initial(); selected = state.nodes[0].id; render(); save('Демо сброшено'); };
+$('export').onclick = () => { const a = make('a'), url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.href = url; a.download = 'atlas.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+render();
+$('undo').onclick = () => { if (!previous)
+    return; state = previous.state; selected = previous.selected; previous = null; $('undo').disabled = true; render(); save('Последнее изменение отменено'); };
+const importDialog = $('import-dialog');
+let importCandidate = null;
+function invalidateImport(message) { importCandidate = null; $('import-apply').disabled = true; $('import-status').textContent = message; }
+$('import-open').onclick = () => { invalidateImport('Выберите файл экспорта Atlas (до 128 КБ).'); $('import-file').value = ''; importDialog.showModal(); };
+$('import-cancel').onclick = () => importDialog.close();
+$('import-file').onchange = async () => { const field = $('import-file'), f = field.files?.[0]; invalidateImport('Проверка файла…'); if (!f) {
+    invalidateImport('Выберите файл.');
+    return;
+} if (f.size > 128 * 1024) {
+    invalidateImport('Файл больше 128 КБ.');
+    return;
+} try {
+    const x = JSON.parse(await f.text());
+    if (field.files?.[0] !== f || !importDialog.open)
+        return;
+    if (!valid(x)) {
+        invalidateImport('Некорректная структура, дубли связей или недопустимый размер графа.');
+        return;
+    }
+    importCandidate = x;
+    $('import-status').textContent = `${x.nodes.length} объектов, ${x.edges.length} связей. Текущий граф будет заменён, последнее изменение можно отменить.`;
+    $('import-apply').disabled = false;
+}
+catch {
+    if (field.files?.[0] === f)
+        invalidateImport('Невалидный JSON.');
+} };
+$('import-apply').onclick = () => { if (!importCandidate)
+    return; remember(); state = importCandidate; selected = state.nodes[0].id; importCandidate = null; importDialog.close(); $('search').value = ''; $('kind-filter').value = ''; render(); save('Граф импортирован'); };
+</script></body></html>

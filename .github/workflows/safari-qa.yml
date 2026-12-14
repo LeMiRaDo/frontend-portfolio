@@ -84,7 +84,7 @@ jobs:
           def pulse():
               go("index.html#demo=analytics")
               assert js("return document.querySelector('#count').textContent.trim()==='12'")
-              js("const e=document.querySelector('#city');e.value='Алматы';e.dispatchEvent(new Event('change',{bubbles:true}))")
+              js("const e=document.querySelector('#city');e.value='Алматы';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))")
               until("return document.querySelector('#count').textContent.trim()==='6'")
           def board():
               go("index.html#demo=board")
@@ -103,7 +103,7 @@ jobs:
               assert js("return !!document.querySelector('#art').getClientRects().length")
               supported=js("return !!document.createElement('canvas').getContext('webgl')")
               if supported:
-                  js("const e=document.querySelector('#engine');e.value='webgl';e.dispatchEvent(new Event('change',{bubbles:true}))")
+                  js("const e=document.querySelector('#engine');e.value='webgl';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))")
                   until("return !!document.querySelector('#gpu-canvas').getClientRects().length")
               print("  WebGL available:",supported,flush=True)
           failures=[]

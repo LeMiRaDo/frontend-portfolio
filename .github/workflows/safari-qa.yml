@@ -1,0 +1,120 @@
+name: One-off Safari QA v0.7
+on:
+  push:
+    branches: ['qa/safari-v07']
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 6
+    steps:
+      - name: Native Safari smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          sw_vers
+          /usr/bin/safaridriver --version
+          sudo /usr/bin/safaridriver --enable
+          /usr/bin/safaridriver -p 4444 > /tmp/portfolio-safaridriver.log 2>&1 &
+          DRIVER=$!
+          trap 'kill "$DRIVER" 2>/dev/null || true; cat /tmp/portfolio-safaridriver.log' EXIT
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.error
+          base = "https://lemirado.github.io/frontend-portfolio/"
+          driver = "http://127.0.0.1:4444"
+          def req(path, body=None, method=None):
+              data = json.dumps(body).encode() if body is not None else None
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(driver+path, data=data, headers={"Content-Type":"application/json"}, method=method), timeout=30) as r:
+                      return json.load(r)["value"]
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(e.read().decode()) from e
+          for _ in range(30):
+              try:
+                  req("/status")
+                  break
+              except Exception:
+                  time.sleep(1)
+          result = req("/session", {"capabilities":{"alwaysMatch":{"browserName":"safari"}}})
+          sid = result["sessionId"]
+          print("SAFARI_CAPABILITIES", json.dumps(result["capabilities"]), flush=True)
+          root = "/session/"+sid
+          def js(script,*args): return req(root+"/execute/sync",{"script":script,"args":args})
+          def until(script, seconds=15):
+              end=time.time()+seconds
+              while time.time()<end:
+                  if js(script): return
+                  time.sleep(.3)
+              raise AssertionError(script)
+          def go(path):
+              req(root+"/url",{"url":base+path})
+              until("return document.readyState==='complete'")
+          def check(name,fn):
+              fn()
+              print("PASS "+name,flush=True)
+          def catalog():
+              go("index.html")
+              until("return document.querySelectorAll('.case').length===9")
+              assert js("return document.documentElement.scrollWidth<=innerWidth")
+              js("document.querySelector('#command').click()")
+              until("return document.querySelector('#cmd-search')===document.activeElement")
+              js("document.querySelector('#cmd-search').value='Relay';document.querySelector('#cmd-search').dispatchEvent(new Event('input',{bubbles:true}))")
+              until("return document.querySelectorAll('#cmd-results button').length===1")
+              js("document.querySelector('#cmd-results button').click()")
+              until("return location.pathname.endsWith('/demos/relay/index.html')&&!!document.querySelector('tbody')")
+          def links():
+              go("cases.html")
+              hrefs=js("return [...document.querySelectorAll('.launch')].map(e=>e.getAttribute('href'))")
+              assert len(hrefs)==9
+              for path in hrefs:
+                  go(path)
+                  if '#demo=' in path:
+                      assert js("return !!document.getElementById(arguments[0])?.getClientRects().length",path.split('=')[1])
+                  else: until("return !!document.querySelector('h1')")
+                  print("  reachable",path,flush=True)
+          def crm():
+              go("demos/relay/index.html")
+              until("return document.querySelectorAll('tbody tr').length===6")
+              js("document.querySelector('tbody tr .deal').click()")
+              until("return !!document.querySelector('.inspector')")
+              assert js("return document.activeElement.tagName==='INPUT'")
+              js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.querySelector('.inspector input')?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
+              until("return !document.querySelector('.inspector')")
+          def pulse():
+              go("index.html#demo=analytics")
+              assert js("return document.querySelector('#count').textContent.trim()==='12'")
+              js("const e=document.querySelector('#city');e.value='Алматы';e.dispatchEvent(new Event('change',{bubbles:true}))")
+              until("return document.querySelector('#count').textContent.trim()==='6'")
+          def board():
+              go("index.html#demo=board")
+              js("const e=document.querySelector('#task-name');e.value='Safari QA';e.form.requestSubmit()")
+              until("return [...document.querySelectorAll('.task')].some(e=>e.textContent.includes('Safari QA'))")
+              req(root+"/refresh",{})
+              until("return [...document.querySelectorAll('.task')].some(e=>e.textContent.includes('Safari QA'))")
+          def graph():
+              go("demos/atlas.html")
+              until("return document.querySelectorAll('.graph-node').length===6")
+              js("document.querySelector('#new').click()")
+              js("document.querySelector('#new-title').value='Safari QA';document.querySelector('#create-form').requestSubmit()")
+              until("return document.querySelectorAll('.graph-node').length===7")
+          def motion():
+              go("demos/motion.html")
+              assert js("return !!document.querySelector('#art').getClientRects().length")
+              supported=js("return !!document.createElement('canvas').getContext('webgl')")
+              if supported:
+                  js("const e=document.querySelector('#engine');e.value='webgl';e.dispatchEvent(new Event('change',{bubbles:true}))")
+                  until("return !!document.querySelector('#gpu-canvas').getClientRects().length")
+              print("  WebGL available:",supported,flush=True)
+          failures=[]
+          try:
+              for name,fn in [('catalog and search',catalog),('all nine links',links),('CRM editor',crm),('Pulse filters',pulse),('Flowboard persistence',board),('Atlas creation',graph),('Strata renderer',motion)]:
+                  try: check(name,fn)
+                  except Exception as e:
+                      failures.append(name)
+                      print("FAIL",name,repr(e),flush=True)
+              print("RESULT",json.dumps({"total":7,"passed":7-len(failures),"failed":failures}),flush=True)
+              assert not failures
+          finally:
+              req(root,method="DELETE")
+          PY
